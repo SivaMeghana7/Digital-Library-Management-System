@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vignan University Library Management System - Browse, borrow, and manage academic books online.">
+  <title>Vignan University Library</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ===== Landing Page Specific Styles ===== */
+    .landing-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 3rem;
+      background: rgba(10, 22, 40, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .landing-nav .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+    .landing-nav .nav-brand span { font-size: 1.75rem; }
+    .landing-nav .nav-brand h2 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .landing-nav .nav-links { display: flex; gap: 8px; }
+
+    /* ===== Hero Section ===== */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0a1628 0%, #132238 40%, #1a3050 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 800px; height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.08), transparent 65%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 120px;
+      background: linear-gradient(to top, var(--bg), transparent);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .hero-icon { font-size: 5rem; margin-bottom: 1.5rem; animation: pulse 3s ease-in-out infinite; }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 .gold { color: var(--accent); }
+    .hero .hero-sub {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+    }
+    .hero .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .hero .btn-hero-primary {
+      padding: 14px 36px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      letter-spacing: 0.02em;
+    }
+    .hero .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201,168,76,0.35);
+    }
+    .hero .btn-hero-secondary {
+      padding: 14px 36px;
+      font-size: 1rem;
+      background: transparent;
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .hero .btn-hero-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ===== Features Section ===== */
+    .features {
+      padding: 5rem 3rem;
+      background: var(--bg);
+    }
+    .features .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .features .section-header h2 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .features .section-header p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: var(--transition);
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent);
+    }
+    .feature-card .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ===== Stats Banner ===== */
+    .stats-banner {
+      background: var(--primary);
+      padding: 3rem;
+      color: #fff;
+    }
+    .stats-banner .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+    .stats-banner .stat {
+      text-align: center;
+    }
+    .stats-banner .stat h3 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stats-banner .stat p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 768px) {
+      .landing-nav { padding: 0.75rem 1.25rem; }
+      .hero h1 { font-size: 2rem; }
+      .hero .hero-sub { font-size: 1rem; }
+      .features { padding: 3rem 1.5rem; }
+      .stats-banner .stats-row { gap: 2rem; }
+      .stats-banner .stat h3 { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="landing-nav">
+    <div class="nav-brand">
+      <span>📚</span>
+      <h2>Vignan Library</h2>
+    </div>
+    <div class="nav-links">
+      <a href="login.html" class="btn btn-secondary" style="color:#fff;border-color:rgba(255,255,255,0.3);">Login</a>
+      <a href="register.html" class="btn btn-primary">Register</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content animate-fade-up">
+      <div class="hero-icon">🏛️</div>
+      <h1><span class="gold">Vignan University</span><br>Library Management System</h1>
+      <p class="hero-sub">
+        Access 120+ academic books across 10 departments. Borrow, track, and manage your library resources digitally — anytime, anywhere.
+      </p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn-hero-primary">Get Started →</a>
+        <a href="login.html" class="btn-hero-secondary">Student Login</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="section-header">
+      <h2>Why Choose <span style="color:var(--accent)">Vignan Library?</span></h2>
+      <p>A modern, digital library experience for every student and faculty member</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card animate-fade-up">
+        <div class="feature-icon">📖</div>
+        <h3>Vast Collection</h3>
+        <p>120+ books across CSE, ECE, EEE, Mechanical, Civil, MBA, MCA, Sciences, and more.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:0.1s">
+        <div class="feature-icon">🔍</div>
+        <h3>Smart Search</h3>
+        <p>Find books instantly with advanced search, department filters, and category-wise browsing.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:0.2s">
+        <div class="feature-icon">📱</div>
+        <h3>QR Receipts</h3>
+        <p>Every borrow generates a QR-coded receipt for quick verification and digital records.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:0.3s">
+        <div class="feature-icon">🔔</div>
+        <h3>Smart Alerts</h3>
+        <p>Automatic due-date reminders, overdue warnings, and fine notifications keep you informed.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:0.4s">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Visual reports and charts help administrators make data-driven library decisions.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:0.5s">
+        <div class="feature-icon">🌙</div>
+        <h3>Dark Mode</h3>
+        <p>Study-friendly dark theme that's easy on the eyes during late-night reading sessions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Banner -->
+  <section class="stats-banner">
+    <div class="stats-row">
+      <div class="stat">
+        <h3>120+</h3>
+        <p>Total Books</p>
+      </div>
+      <div class="stat">
+        <h3>10</h3>
+        <p>Departments</p>
+      </div>
+      <div class="stat">
+        <h3>24/7</h3>
+        <p>Digital Access</p>
+      </div>
+      <div class="stat">
+        <h3>100%</h3>
+        <p>Free for Students</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <h3>📚 Vignan University Library</h3>
+        <p>Vignan's Foundation for Science, Technology & Research (Deemed to be University), Vadlamudi, Guntur, Andhra Pradesh - 522213, India.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="login.html">Student Login</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">library@vignan.ac.in</a></li>
+          <li><a href="#">+91-0863-2534111</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Vignan University Library Management System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/utils.js"></script>
+  <script src="data/booksData.js"></script>
+</body>
+</html>

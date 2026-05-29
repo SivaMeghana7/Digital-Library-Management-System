@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Vignan Library Dashboard - View stats, notifications, and manage your library account">
+    <title>Dashboard - Vignan Library</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Mobile Menu Toggle -->
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="welcome">
+                    <h1 id="welcomeMsg">Welcome!</h1>
+                    <p id="welcomeSub"></p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode">🌙</button>
+                </div>
+            </div>
+
+            <!-- Student Dashboard -->
+            <div id="studentDashboard" class="hidden">
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card blue animate-fade-up">
+                        <div class="stat-icon">📖</div>
+                        <div class="stat-info">
+                            <h3 id="statBorrowed">0</h3>
+                            <p>Books Borrowed</p>
+                        </div>
+                    </div>
+                    <div class="stat-card gold animate-fade-up" style="animation-delay:0.1s">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-info">
+                            <h3 id="statDueSoon">0</h3>
+                            <p>Due Soon</p>
+                        </div>
+                    </div>
+                    <div class="stat-card red animate-fade-up" style="animation-delay:0.2s">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-info">
+                            <h3 id="statOverdue">0</h3>
+                            <p>Overdue</p>
+                        </div>
+                    </div>
+                    <div class="stat-card purple animate-fade-up" style="animation-delay:0.3s">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3 id="statFine">₹0.00</h3>
+                            <p>Fine Amount</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <h3 class="section-title">Recent Activity</h3>
+                        <div class="recent-list" id="recentActivity"></div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div>
+                        <div class="card">
+                            <h4 style="margin-bottom:0.75rem;">Quick Actions</h4>
+                            <div class="quick-actions">
+                                <a href="pages/browse.html" class="quick-action-btn">
+                                    <span class="action-icon">📖</span>Browse Books
+                                </a>
+                                <a href="pages/mybooks.html" class="quick-action-btn">
+                                    <span class="action-icon">📚</span>My Books
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" class="hidden">
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card blue animate-fade-up">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <h3 id="statTotalBooks">0</h3>
+                            <p>Total Books</p>
+                        </div>
+                    </div>
+                    <div class="stat-card green animate-fade-up" style="animation-delay:0.1s">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="statTotalStudents">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    <div class="stat-card gold animate-fade-up" style="animation-delay:0.2s">
+                        <div class="stat-icon">🔄</div>
+                        <div class="stat-info">
+                            <h3 id="statActiveBorrows">0</h3>
+                            <p>Active Borrows</p>
+                        </div>
+                    </div>
+                    <div class="stat-card red animate-fade-up" style="animation-delay:0.3s">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-info">
+                            <h3 id="statOverdueBooks">0</h3>
+                            <p>Overdue Books</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <h3 class="section-title">Recent Activity</h3>
+                        <div class="recent-list" id="recentActivity"></div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div>
+                        <div class="card">
+                            <h4 style="margin-bottom:0.75rem;">Admin Quick Actions</h4>
+                            <div class="quick-actions">
+                                <a href="pages/manage-books.html" class="quick-action-btn">
+                                    <span class="action-icon">📚</span>Manage Books
+                                </a>
+                                <a href="pages/students.html" class="quick-action-btn">
+                                    <span class="action-icon">👥</span>Students
+                                </a>
+                                <a href="pages/borrows.html" class="quick-action-btn">
+                                    <span class="action-icon">🔄</span>Borrows
+                                </a>
+                                <a href="pages/reports.html" class="quick-action-btn">
+                                    <span class="action-icon">📊</span>Reports
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="card mt-2">
+                            <h4>Most Borrowed Category</h4>
+                            <p style="font-size:1.5rem;font-weight:800;color:var(--accent);margin-top:0.5rem;"
+                                id="statTopCategory">N/A</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer" style="margin-top:2rem;margin-left:-2rem;margin-right:-2rem;margin-bottom:-2rem;">
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Vignan University Library Management System</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="data/booksData.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/borrows.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        Dashboard.init();
+
+        const user = Dashboard.currentUser;
+        if (user) {
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${user.name}! 👋`;
+            document.getElementById('welcomeSub').textContent = user.role === 'admin'
+                ? 'Library Administration Dashboard'
+                : `${user.department} Department · ${user.regNo}`;
+
+            if (user.role === 'admin') {
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                Dashboard.renderAdminDashboard(); // async - returns promise
+            } else {
+                document.getElementById('studentDashboard').classList.remove('hidden');
+                Dashboard.renderStudentDashboard(); // async - returns promise
+            }
+        }
+    </script>
+</body>
+
+</html>

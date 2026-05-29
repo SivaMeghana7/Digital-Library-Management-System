@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin - Manage library book inventory">
+    <title>Manage Books - Vignan Library</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="page-title-bar">
+                <h2>📚 Manage Books</h2>
+                <div style="display:flex;gap:10px;">
+                    <button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+                    <button class="btn btn-primary" onclick="showAddBookModal()">+ Add Book</button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <div class="search-input">
+                    <input type="text" id="searchBooks" placeholder="Search by title, author, ID..."
+                        oninput="renderManageBooks()">
+                </div>
+                <select class="filter-select" id="filterDept" onchange="renderManageBooks()">
+                    <option value="">All Departments</option>
+                </select>
+            </div>
+
+            <p class="mb-2" style="color:var(--text-secondary);font-size:0.9rem;" id="bookCount"></p>
+
+            <!-- Books Table -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Dept</th>
+                            <th>Category</th>
+                            <th>Copies (Avail/Total)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booksTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="no-data hidden" id="noResults">
+                <span>📭</span>
+                <p>No books found</p>
+            </div>
+
+            <footer class="footer" style="margin-top:2rem;margin-left:-2rem;margin-right:-2rem;margin-bottom:-2rem;">
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Vignan University Library Management System</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Add/Edit Book Modal -->
+    <div class="modal-overlay" id="bookFormModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="bookFormTitle">Add New Book</h2>
+                <button class="modal-close" onclick="closeBookForm()">×</button>
+            </div>
+            <form id="bookForm" onsubmit="saveBook(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Book ID</label>
+                        <input type="text" id="bfId" class="form-control" placeholder="e.g. CSE027" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="bfDept" class="form-control" required>
+                            <option value="">Select</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="EEE">EEE</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="MBA">MBA</option>
+                            <option value="MCA">MCA</option>
+                            <option value="Science">Science</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="bfTitle" class="form-control" placeholder="Book title" required>
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" id="bfAuthor" class="form-control" placeholder="Author name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="bfCategory" class="form-control" placeholder="e.g. Programming" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" id="bfSubject" class="form-control" placeholder="e.g. Python" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edition</label>
+                        <input type="text" id="bfEdition" class="form-control" placeholder="e.g. 3rd">
+                    </div>
+                    <div class="form-group">
+                        <label>Publisher</label>
+                        <input type="text" id="bfPublisher" class="form-control" placeholder="Publisher name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Copies</label>
+                        <input type="number" id="bfTotal" class="form-control" min="1" value="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Available Copies</label>
+                        <input type="number" id="bfAvail" class="form-control" min="0" value="5" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="bfDesc" class="form-control" rows="3" placeholder="Short description"></textarea>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeBookForm()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="bookFormSubmit">Add Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../data/booksData.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/books.js"></script>
+    <script src="../js/borrows.js"></script>
+    <script src="../js/students.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        Dashboard.init();
+
+        // Check admin
+        if (!Auth.isAdmin()) {
+            Alerts.error('Admin access required!');
+            setTimeout(() => window.location.href = '/dashboard.html', 1000);
+        }
+
+        // Populate dept filter
+        Books.getDepartments().forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d; opt.textContent = d;
+            document.getElementById('filterDept').appendChild(opt);
+        });
+
+        let editingBookId = null;
+
+        function renderManageBooks() {
+            const query = document.getElementById('searchBooks').value;
+            const dept = document.getElementById('filterDept').value;
+            const books = Books.search(query, dept);
+            const tbody = document.getElementById('booksTableBody');
+            const noResults = document.getElementById('noResults');
+
+            document.getElementById('bookCount').textContent = `${books.length} book(s) found`;
+
+            if (books.length === 0) {
+                tbody.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            tbody.innerHTML = books.map(b => `
+        <tr>
+          <td><strong>${b.id}</strong></td>
+          <td>${Utils.escapeHtml(b.title)}</td>
+          <td>${Utils.escapeHtml(b.author)}</td>
+          <td><span class="badge badge-gold">${b.department}</span></td>
+          <td>${Utils.escapeHtml(b.category)}</td>
+          <td>${b.availableCopies} / ${b.totalCopies}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="editBook('${b.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteBook('${b.id}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`).join('');
+        }
+
+        function showAddBookModal() {
+            editingBookId = null;
+            document.getElementById('bookFormTitle').textContent = 'Add New Book';
+            document.getElementById('bookFormSubmit').textContent = 'Add Book';
+            document.getElementById('bookForm').reset();
+            document.getElementById('bfId').disabled = false;
+            document.getElementById('bookFormModal').classList.add('active');
+        }
+
+        function editBook(bookId) {
+            const book = Books.getById(bookId);
+            if (!book) return;
+            editingBookId = bookId;
+            document.getElementById('bookFormTitle').textContent = 'Edit Book';
+            document.getElementById('bookFormSubmit').textContent = 'Save Changes';
+            document.getElementById('bfId').value = book.id;
+            document.getElementById('bfId').disabled = true;
+            document.getElementById('bfTitle').value = book.title;
+            document.getElementById('bfAuthor').value = book.author;
+            document.getElementById('bfDept').value = book.department;
+            document.getElementById('bfCategory').value = book.category;
+            document.getElementById('bfSubject').value = book.subject;
+            document.getElementById('bfEdition').value = book.edition;
+            document.getElementById('bfPublisher').value = book.publisher;
+            document.getElementById('bfTotal').value = book.totalCopies;
+            document.getElementById('bfAvail').value = book.availableCopies;
+            document.getElementById('bfDesc').value = book.description;
+            document.getElementById('bookFormModal').classList.add('active');
+        }
+
+        function closeBookForm() {
+            document.getElementById('bookFormModal').classList.remove('active');
+        }
+
+        function saveBook(e) {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('bfId').value.trim(),
+                title: document.getElementById('bfTitle').value.trim(),
+                author: document.getElementById('bfAuthor').value.trim(),
+                department: document.getElementById('bfDept').value,
+                category: document.getElementById('bfCategory').value.trim(),
+                subject: document.getElementById('bfSubject').value.trim(),
+                edition: document.getElementById('bfEdition').value.trim(),
+                publisher: document.getElementById('bfPublisher').value.trim(),
+                totalCopies: parseInt(document.getElementById('bfTotal').value),
+                availableCopies: parseInt(document.getElementById('bfAvail').value),
+                description: document.getElementById('bfDesc').value.trim(),
+                cover: '📘'
+            };
+
+            let result;
+            if (editingBookId) {
+                result = Books.update(editingBookId, data);
+            } else {
+                result = Books.add(data);
+            }
+
+            if (result.success) {
+                Alerts.success(result.message);
+                closeBookForm();
+                renderManageBooks();
+            } else {
+                Alerts.error(result.message);
+            }
+        }
+
+        async function deleteBook(bookId) {
+            const confirmed = await Alerts.confirm('Are you sure you want to delete this book?');
+            if (!confirmed) return;
+            const result = Books.delete(bookId);
+            if (result.success) {
+                Alerts.success(result.message);
+                renderManageBooks();
+            }
+        }
+
+        renderManageBooks();
+    </script>
+</body>
+
+</html>

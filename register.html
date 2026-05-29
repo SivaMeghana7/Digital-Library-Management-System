@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Register for Vignan University Library Management System">
+    <title>Register - Vignan Library</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+    <div class="auth-page">
+        <!-- Left Panel - Branding -->
+        <div class="auth-brand">
+            <div class="brand-content">
+                <div class="brand-logo">🎓</div>
+                <h1>Join Vignan Library</h1>
+                <h2>Create Your Account Today</h2>
+                <ul class="brand-features">
+                    <li>Free access for all Vignan students</li>
+                    <li>Borrow up to 3 books at a time</li>
+                    <li>30-day lending period</li>
+                    <li>Track your reading history</li>
+                    <li>Get due date reminders</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Panel - Registration Form -->
+        <div class="auth-form-panel">
+            <div class="form-header">
+                <h2>Create Account</h2>
+                <p>Fill in your details to register as a library member</p>
+            </div>
+
+            <form class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" class="form-control" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regRegNo">Registration No.</label>
+                        <input type="text" id="regRegNo" class="form-control" placeholder="e.g. 21BCE7001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regDepartment">Department</label>
+                        <select id="regDepartment" class="form-control" required>
+                            <option value="">Select Dept</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="EEE">EEE</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="MBA">MBA</option>
+                            <option value="MCA">MCA</option>
+                            <option value="Science">Science</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" class="form-control" placeholder="your.email@vignan.ac.in"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPhone">Phone Number</label>
+                    <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 9876543210">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <div class="password-field">
+                            <input type="password" id="regPassword" class="form-control" placeholder="Min 6 characters"
+                                required minlength="6">
+                            <button type="button" class="toggle-pass"
+                                onclick="togglePasswordVisibility('regPassword', this)">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <div class="password-field">
+                            <input type="password" id="regConfirmPassword" class="form-control"
+                                placeholder="Re-enter password" required minlength="6">
+                            <button type="button" class="toggle-pass"
+                                onclick="togglePasswordVisibility('regConfirmPassword', this)">👁️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="padding:13px;font-size:1rem;">
+                    🎓 Create Account
+                </button>
+
+                <div class="form-footer">
+                    <p>Already have an account? <a href="login.html">Sign In</a></p>
+                    <p style="margin-top:0.5rem;"><a href="index.html" style="font-weight:400;">← Back to Home</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const user = Utils.getCurrentUser();
+        if (user) window.location.href = 'dashboard.html';
+
+        Utils.loadDarkMode();
+        initRegisterPage();
+    </script>
+</body>
+
+</html>

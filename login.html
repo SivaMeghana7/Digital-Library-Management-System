@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login to Vignan University Library Management System">
+    <title>Login - Vignan Library</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+    <div class="auth-page">
+        <!-- Left Panel - Branding -->
+        <div class="auth-brand">
+            <div class="brand-content">
+                <div class="brand-logo">📚</div>
+                <h1>Vignan Library</h1>
+                <h2>Knowledge is the Gateway to Success</h2>
+                <ul class="brand-features">
+                    <li>Browse 120+ academic books</li>
+                    <li>Borrow and track books online</li>
+                    <li>Due date alerts & fine tracking</li>
+                    <li>QR code borrow receipts</li>
+                    <li>Department-wise catalog</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Panel - Login Form -->
+        <div class="auth-form-panel">
+            <div class="form-header">
+                <h2>Welcome Back!</h2>
+                <p>Sign in to access your library account</p>
+            </div>
+
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="your.email@vignan.ac.in"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password"
+                            required minlength="6">
+                        <button type="button" class="toggle-pass"
+                            onclick="togglePasswordVisibility('loginPassword', this)">👁️</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="padding:13px;font-size:1rem;">
+                    🔐 Sign In
+                </button>
+
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="register.html">Register Now</a></p>
+                    <p style="margin-top:0.5rem;"><a href="index.html" style="font-weight:400;">← Back to Home</a></p>
+                </div>
+            </form>
+
+            <!-- Demo Credentials -->
+            <div class="demo-box">
+                <h4>🧪 Demo Credentials</h4>
+                <p>
+                    <strong>Admin:</strong> <code>admin@vignan.ac.in</code> / <code>admin123</code><br>
+                    <strong>Or</strong> register a new student account.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Redirect if already logged in
+        const user = Utils.getCurrentUser();
+        if (user) window.location.href = 'dashboard.html';
+
+        Utils.loadDarkMode();
+        initLoginPage();
+    </script>
+</body>
+
+</html>

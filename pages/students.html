@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin - Manage registered students">
+    <title>Students - Vignan Library</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="page-title-bar">
+                <h2>👥 Student Management</h2>
+                <button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="search-input">
+                    <input type="text" id="searchStudents" placeholder="Search by name, reg no, email..."
+                        oninput="renderStudents()">
+                </div>
+            </div>
+
+            <p class="mb-2" style="color:var(--text-secondary);font-size:0.9rem;" id="studentCount"></p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Reg No</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Books</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="no-data hidden" id="noStudents">
+                <span>👤</span>
+                <p>No students registered yet</p>
+            </div>
+
+            <footer class="footer" style="margin-top:2rem;margin-left:-2rem;margin-right:-2rem;margin-bottom:-2rem;">
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Vignan University Library Management System</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Student History Modal -->
+    <div class="modal-overlay" id="studentModal"></div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../data/booksData.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/books.js"></script>
+    <script src="../js/borrows.js"></script>
+    <script src="../js/students.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        Dashboard.init();
+        if (!Auth.isAdmin()) {
+            Alerts.error('Admin access required!');
+            setTimeout(() => window.location.href = '/dashboard.html', 1000);
+        }
+
+        function renderStudents() {
+            const query = document.getElementById('searchStudents').value;
+            const students = Students.search(query);
+            const tbody = document.getElementById('studentsTableBody');
+            const noStudents = document.getElementById('noStudents');
+
+            document.getElementById('studentCount').textContent = `${students.length} student(s)`;
+
+            if (students.length === 0) {
+                tbody.innerHTML = '';
+                noStudents.classList.remove('hidden');
+                return;
+            }
+            noStudents.classList.add('hidden');
+
+            tbody.innerHTML = students.map(s => {
+                const stats = Students.getStudentStats(s.id);
+                return `
+          <tr>
+            <td><strong>${Utils.escapeHtml(s.name)}</strong></td>
+            <td>${s.regNo}</td>
+            <td>${Utils.escapeHtml(s.email)}</td>
+            <td><span class="badge badge-gold">${s.department}</span></td>
+            <td>${stats.active} active / ${stats.totalBorrowed} total</td>
+            <td>
+              <span class="badge ${s.blocked ? 'badge-danger' : 'badge-success'}">
+                ${s.blocked ? 'Blocked' : 'Active'}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="viewHistory('${s.id}')">📋</button>
+                <button class="btn ${s.blocked ? 'btn-success' : 'btn-danger'} btn-sm" onclick="toggleBlock('${s.id}')">
+                  ${s.blocked ? '🔓' : '🔒'}
+                </button>
+              </div>
+            </td>
+          </tr>`;
+            }).join('');
+        }
+
+        async function toggleBlock(studentId) {
+            const student = Students.getById(studentId);
+            const action = student.blocked ? 'unblock' : 'block';
+            const confirmed = await Alerts.confirm(`Are you sure you want to ${action} ${student.name}?`);
+            if (!confirmed) return;
+
+            const result = Students.toggleBlock(studentId);
+            if (result.success) {
+                Alerts.success(result.message);
+                renderStudents();
+            }
+        }
+
+        function viewHistory(studentId) {
+            const student = Students.getById(studentId);
+            const history = Students.getHistory(studentId);
+            const stats = Students.getStudentStats(studentId);
+            const modal = document.getElementById('studentModal');
+
+            const historyRows = history.length > 0
+                ? history.map(b => {
+                    const st = b.status === 'active' ? Utils.getBorrowStatus(b.dueDate) : { label: 'Returned' };
+                    const fine = b.status === 'active' ? Utils.calculateFine(b.dueDate) : b.fine;
+                    return `
+              <tr class="${st.status === 'overdue' ? 'overdue-row' : ''}">
+                <td>${Utils.escapeHtml(b.bookTitle)}</td>
+                <td>${Utils.formatDate(b.issueDate)}</td>
+                <td>${Utils.formatDate(b.dueDate)}</td>
+                <td><span class="badge ${st.status === 'overdue' ? 'badge-danger' : b.status === 'returned' ? 'badge-info' : 'badge-success'}">${st.label}</span></td>
+                <td style="font-weight:700;${fine > 0 ? 'color:var(--danger);' : ''}">${fine > 0 ? Utils.formatCurrency(fine) : '—'}</td>
+              </tr>`;
+                }).join('')
+                : '<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--text-light);">No borrow history</td></tr>';
+
+            modal.innerHTML = `
+        <div class="modal" style="max-width:700px;">
+          <div class="modal-header">
+            <h2>📋 ${Utils.escapeHtml(student.name)}</h2>
+            <button class="modal-close" onclick="document.getElementById('studentModal').classList.remove('active')">×</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;">
+            <div class="stat-card blue" style="padding:1rem;"><div class="stat-info"><h3 style="font-size:1.25rem;">${stats.totalBorrowed}</h3><p style="font-size:0.7rem;">Total</p></div></div>
+            <div class="stat-card green" style="padding:1rem;"><div class="stat-info"><h3 style="font-size:1.25rem;">${stats.active}</h3><p style="font-size:0.7rem;">Active</p></div></div>
+            <div class="stat-card red" style="padding:1rem;"><div class="stat-info"><h3 style="font-size:1.25rem;">${stats.overdue}</h3><p style="font-size:0.7rem;">Overdue</p></div></div>
+            <div class="stat-card purple" style="padding:1rem;"><div class="stat-info"><h3 style="font-size:1.25rem;">${Utils.formatCurrency(stats.totalFine)}</h3><p style="font-size:0.7rem;">Fine</p></div></div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Status</th><th>Fine</th></tr></thead>
+              <tbody>${historyRows}</tbody>
+            </table>
+          </div>
+        </div>`;
+            modal.classList.add('active');
+        }
+
+        renderStudents();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View your borrowed books, due dates, and fines">
+    <title>My Books - Vignan Library</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div class="welcome">
+                    <h1>📚 My Books</h1>
+                    <p>Your borrowed books, due dates, and fines</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchTab('active')">Active Borrows</button>
+                <button class="tab-btn" onclick="switchTab('returned')">Returned</button>
+                <button class="tab-btn" onclick="switchTab('all')">All History</button>
+            </div>
+
+            <!-- Books Table -->
+            <div class="table-responsive" id="tableWrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Book ID</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Fine</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="borrowsTable"></tbody>
+                </table>
+            </div>
+
+            <div class="no-data hidden" id="noBooks">
+                <span>📭</span>
+                <p>No borrowed books found</p>
+            </div>
+
+            <footer class="footer" style="margin-top:2rem;margin-left:-2rem;margin-right:-2rem;margin-bottom:-2rem;">
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Vignan University Library Management System</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="bookModal"></div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../data/booksData.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/books.js"></script>
+    <script src="../js/borrows.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        Dashboard.init();
+        let currentTab = 'active';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMyBooks();
+        }
+
+        async function renderMyBooks() {
+            const user = Utils.getCurrentUser();
+            if (!user) return;
+
+            let borrows = await Borrows.getByUser(user.id);
+
+            if (currentTab === 'active') borrows = borrows.filter(b => b.status === 'active');
+            else if (currentTab === 'returned') borrows = borrows.filter(b => b.status === 'returned');
+
+            const tbody = document.getElementById('borrowsTable');
+            const noBooks = document.getElementById('noBooks');
+            const tableWrapper = document.getElementById('tableWrapper');
+
+            if (borrows.length === 0) {
+                tableWrapper.classList.add('hidden');
+                noBooks.classList.remove('hidden');
+                return;
+            }
+
+            tableWrapper.classList.remove('hidden');
+            noBooks.classList.add('hidden');
+
+            tbody.innerHTML = borrows.map(b => {
+                const statusInfo = b.status === 'active' ? Utils.getBorrowStatus(b.dueDate) : { label: 'Returned', class: 'status-returned' };
+                const fine = b.status === 'active' ? Utils.calculateFine(b.dueDate) : b.fine;
+                const isOverdue = statusInfo.status === 'overdue';
+                const isDueSoon = statusInfo.status === 'due-soon';
+
+                const badgeClass = isOverdue ? 'badge-danger' : isDueSoon ? 'badge-warning' : b.status === 'returned' ? 'badge-info' : 'badge-success';
+
+                return `
+          <tr class="${isOverdue ? 'overdue-row' : ''}">
+            <td>
+              <strong>${Utils.escapeHtml(b.bookTitle)}</strong><br>
+              <small style="color:var(--text-light);">${Utils.escapeHtml(b.bookAuthor)}</small>
+            </td>
+            <td>${b.bookId}</td>
+            <td>${Utils.formatDate(b.issueDate)}</td>
+            <td>${Utils.formatDate(b.dueDate)}</td>
+            <td style="font-weight:700;${fine > 0 ? 'color:var(--danger);' : ''}">${fine > 0 ? Utils.formatCurrency(fine) : '—'}</td>
+            <td><span class="badge ${badgeClass}">${statusInfo.label}</span></td>
+            <td>
+              ${b.status === 'active'
+                        ? `<button class="btn btn-danger btn-sm" onclick="returnBook('${b.id}')">Return</button>`
+                        : `<span style="color:var(--text-light);font-size:0.85rem;">Returned ${b.returnDate ? Utils.formatDate(b.returnDate) : ''}</span>`}
+            </td>
+          </tr>`;
+            }).join('');
+        }
+
+        async function returnBook(borrowId) {
+            const confirmed = await Alerts.confirm('Are you sure you want to return this book?');
+            if (!confirmed) return;
+
+            const result = await Borrows.returnBook(borrowId);
+            if (result.success) {
+                Alerts.success(result.message);
+                renderMyBooks();
+            } else {
+                Alerts.error(result.message);
+            }
+        }
+
+        renderMyBooks();
+    </script>
+</body>
+
+</html>

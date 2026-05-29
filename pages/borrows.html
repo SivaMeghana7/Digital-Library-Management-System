@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin - Manage book borrowing and returns">
+    <title>Borrow Management - Vignan Library</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <div class="page-title-bar">
+                <h2>🔄 Borrow Management</h2>
+                <div style="display:flex;gap:10px;">
+                    <button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+                    <button class="btn btn-primary" onclick="showIssueModal()">+ Issue Book</button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <div class="search-input">
+                    <input type="text" id="searchBorrows" placeholder="Search by student, book title, ID..."
+                        oninput="renderBorrows()">
+                </div>
+                <select class="filter-select" id="filterStatus" onchange="renderBorrows()">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="due-soon">Due Soon</option>
+                    <option value="returned">Returned</option>
+                </select>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" style="margin-bottom:1.5rem;">
+                <div class="stat-card blue" style="padding:1rem;">
+                    <div class="stat-icon" style="width:40px;height:40px;font-size:1.2rem;">📋</div>
+                    <div class="stat-info">
+                        <h3 style="font-size:1.25rem;" id="bStatTotal">0</h3>
+                        <p>Total</p>
+                    </div>
+                </div>
+                <div class="stat-card green" style="padding:1rem;">
+                    <div class="stat-icon" style="width:40px;height:40px;font-size:1.2rem;">✅</div>
+                    <div class="stat-info">
+                        <h3 style="font-size:1.25rem;" id="bStatActive">0</h3>
+                        <p>Active</p>
+                    </div>
+                </div>
+                <div class="stat-card red" style="padding:1rem;">
+                    <div class="stat-icon" style="width:40px;height:40px;font-size:1.2rem;">⚠️</div>
+                    <div class="stat-info">
+                        <h3 style="font-size:1.25rem;" id="bStatOverdue">0</h3>
+                        <p>Overdue</p>
+                    </div>
+                </div>
+                <div class="stat-card gold" style="padding:1rem;">
+                    <div class="stat-icon" style="width:40px;height:40px;font-size:1.2rem;">💰</div>
+                    <div class="stat-info">
+                        <h3 style="font-size:1.25rem;" id="bStatFine">₹0</h3>
+                        <p>Total Fines</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mb-2" style="color:var(--text-secondary);font-size:0.9rem;" id="borrowCount"></p>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Reg No</th>
+                            <th>Book</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Fine</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="borrowsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="no-data hidden" id="noBorrows">
+                <span>📭</span>
+                <p>No borrow records found</p>
+            </div>
+
+            <footer class="footer" style="margin-top:2rem;margin-left:-2rem;margin-right:-2rem;margin-bottom:-2rem;">
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Vignan University Library Management System</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Issue Book Modal -->
+    <div class="modal-overlay" id="issueModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Issue Book to Student</h2>
+                <button class="modal-close"
+                    onclick="document.getElementById('issueModal').classList.remove('active')">×</button>
+            </div>
+            <form onsubmit="issueBook(event)">
+                <div class="form-group">
+                    <label>Select Student</label>
+                    <select id="issueStudent" class="form-control" required>
+                        <option value="">Choose a student...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Select Book</label>
+                    <select id="issueBook" class="form-control" required>
+                        <option value="">Choose a book...</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:1rem;">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="document.getElementById('issueModal').classList.remove('active')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Issue Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../data/booksData.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/books.js"></script>
+    <script src="../js/borrows.js"></script>
+    <script src="../js/students.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        Dashboard.init();
+        if (!Auth.isAdmin()) {
+            Alerts.error('Admin access required!');
+            setTimeout(() => window.location.href = '/dashboard.html', 1000);
+        }
+
+        async function renderBorrows() {
+            const query = document.getElementById('searchBorrows').value;
+            const status = document.getElementById('filterStatus').value;
+            const borrows = await Borrows.filter(status, query);
+            const stats = await Borrows.getStats();
+            const tbody = document.getElementById('borrowsTableBody');
+            const noBorrows = document.getElementById('noBorrows');
+
+            // Update stats
+            document.getElementById('bStatTotal').textContent = stats.total;
+            document.getElementById('bStatActive').textContent = stats.active;
+            document.getElementById('bStatOverdue').textContent = stats.overdue;
+            document.getElementById('bStatFine').textContent = Utils.formatCurrency(stats.totalFine);
+
+            document.getElementById('borrowCount').textContent = `${borrows.length} record(s)`;
+
+            if (borrows.length === 0) {
+                tbody.innerHTML = '';
+                noBorrows.classList.remove('hidden');
+                return;
+            }
+            noBorrows.classList.add('hidden');
+
+            tbody.innerHTML = borrows.map(b => {
+                const statusInfo = b.status === 'active' ? Utils.getBorrowStatus(b.dueDate) : { label: 'Returned', status: 'returned' };
+                const fine = b.status === 'active' ? Utils.calculateFine(b.dueDate) : b.fine;
+                const isOverdue = statusInfo.status === 'overdue';
+                const badgeClass = isOverdue ? 'badge-danger' : statusInfo.status === 'due-soon' ? 'badge-warning' : b.status === 'returned' ? 'badge-info' : 'badge-success';
+
+                return `
+          <tr class="${isOverdue ? 'overdue-row' : ''}">
+            <td><strong>${Utils.escapeHtml(b.userName)}</strong></td>
+            <td>${b.userRegNo}</td>
+            <td>${Utils.escapeHtml(b.bookTitle)}</td>
+            <td>${Utils.formatDate(b.issueDate)}</td>
+            <td>${Utils.formatDate(b.dueDate)}</td>
+            <td style="font-weight:700;${fine > 0 ? 'color:var(--danger);' : ''}">${fine > 0 ? Utils.formatCurrency(fine) : '—'}</td>
+            <td><span class="badge ${badgeClass}">${statusInfo.label}</span></td>
+            <td>
+              ${b.status === 'active'
+                        ? `<button class="btn btn-success btn-sm" onclick="adminReturn('${b.id}')">Return</button>`
+                        : `<span style="color:var(--text-light);font-size:0.8rem;">${b.returnDate ? Utils.formatDate(b.returnDate) : ''}</span>`}
+            </td>
+          </tr>`;
+            }).join('');
+        }
+
+        async function showIssueModal() {
+            const studentSelect = document.getElementById('issueStudent');
+            const bookSelect = document.getElementById('issueBook');
+
+            // Populate students
+            const students = (await Students.getAll()).filter(s => !s.blocked);
+            studentSelect.innerHTML = '<option value="">Choose a student...</option>';
+            students.forEach(s => {
+                studentSelect.innerHTML += `<option value="${s.id}">${s.name} (${s.regNo} - ${s.department})</option>`;
+            });
+
+            // Populate available books
+            const books = (await Books.getAll()).filter(b => b.availableCopies > 0);
+            bookSelect.innerHTML = '<option value="">Choose a book...</option>';
+            books.forEach(b => {
+                bookSelect.innerHTML += `<option value="${b.id}">${b.title} (${b.id} - ${b.availableCopies} left)</option>`;
+            });
+
+            document.getElementById('issueModal').classList.add('active');
+        }
+
+        async function issueBook(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('issueStudent').value;
+            const bookId = document.getElementById('issueBook').value;
+
+            const result = await Borrows.issueBook(studentId, bookId);
+            if (result.success) {
+                Alerts.success(result.message);
+                document.getElementById('issueModal').classList.remove('active');
+                renderBorrows();
+            } else {
+                Alerts.error(result.message);
+            }
+        }
+
+        async function adminReturn(borrowId) {
+            const confirmed = await Alerts.confirm('Confirm book return?');
+            if (!confirmed) return;
+
+            const result = await Borrows.returnBook(borrowId);
+            if (result.success) {
+                Alerts.success(result.message);
+                renderBorrows();
+            } else {
+                Alerts.error(result.message);
+            }
+        }
+
+        renderBorrows();
+    </script>
+</body>
+
+</html>
